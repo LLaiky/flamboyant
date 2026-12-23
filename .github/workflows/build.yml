@@ -1,0 +1,16 @@
+name: Build
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    strategy:
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -B build -DCMAKE_BUILD_TYPE=Release "-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64"
+      - run: cmake --build build --config Release --target Flamboyant_VST3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Flamboyant-${{ runner.os }}
+          path: build/Flamboyant_artefacts/Release/VST3
